@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Test Varag'i</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #222538;
+      --accent: #6c63ff;
+      --accent2: #ff6584;
+      --accent3: #43e97b;
+      --text: #e8eaf6;
+      --muted: #7b7fa3;
+      --border: #2e3150;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    /* === LOCK SCREEN === */
+    #lockScreen {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(ellipse at 50% 0%, #1e1b4b 0%, var(--bg) 70%);
+    }
+
+    .lock-icon {
+      font-size: 56px;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 0 20px #6c63ff88);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    .lock-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--text);
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .lock-sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    .lock-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 8px 40px #0008;
+    }
+
+    .lock-box label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .code-input-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .code-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      font-weight: 700;
+      padding: 12px 16px;
+      letter-spacing: 4px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .code-input:focus {
+      border-color: var(--accent);
+    }
+
+    .code-input::placeholder {
+      color: #3a3d5a;
+      letter-spacing: 2px;
+    }
+
+    .enter-btn {
+      background: linear-gradient(135deg, var(--accent), #8b5cf6);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-size: 20px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .enter-btn:active { transform: scale(0.95); opacity: 0.85; }
+
+    .error-msg {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--accent2);
+      font-weight: 600;
+      display: none;
+      text-align: center;
+    }
+
+    /* === MAIN APP === */
+    #mainApp { display: none; }
+
+    .app-header {
+      background: linear-gradient(135deg, #1a1d27, #222538);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-blue { background: #6c63ff22; color: var(--accent); border: 1px solid #6c63ff44; }
+
+    .student-info {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .info-chip {
+      font-size: 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      color: var(--muted);
+    }
+
+    .info-chip span { color: var(--text); font-weight: 700; }
+
+    /* SECTION */
+    .section-wrapper {
+      padding: 16px 16px 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .section-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .section-label {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .section-range {
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: auto;
+    }
+
+    /* ABCD GRID */
+    .abcd-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .abcd-row {
+      display: grid;
+      grid-template-columns: 32px 1fr;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .q-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .options-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .opt-btn {
+      flex: 1;
+      height: 38px;
+      border-radius: 9px;
+      border: 2px solid var(--border);
+      background: var(--surface2);
+      color: var(--muted);
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.3px;
+    }
+
+    .opt-btn:active { transform: scale(0.93); }
+
+    .opt-btn.selected-A { background: #4ade8022; border-color: #4ade80; color: #4ade80; }
+    .opt-btn.selected-B { background: #60a5fa22; border-color: #60a5fa; color: #60a5fa; }
+    .opt-btn.selected-C { background: #f472b622; border-color: #f472b6; color: #f472b6; }
+    .opt-btn.selected-D { background: #fb923c22; border-color: #fb923c; color: #fb923c; }
+    .opt-btn.selected-E { background: #a78bfa22; border-color: #a78bfa; color: #a78bfa; }
+    .opt-btn.selected-F { background: #fbbf2422; border-color: #fbbf24; color: #fbbf24; }
+
+    /* WRITTEN */
+    .written-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .written-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+
+    .written-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .written-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .written-parts {
+      display: flex;
+      gap: 8px;
+    }
+
+    .written-part {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .part-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .written-input {
+      background: var(--surface2);
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 10px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: none;
+      width: 100%;
+    }
+
+    .written-input:focus { border-color: var(--accent); }
+    .written-input::placeholder { color: #3a3d5a; }
+
+    /* SUBMIT */
+    .submit-area {
+      padding: 16px;
+      padding-bottom: 32px;
+    }
+
+    .progress-bar-wrap {
+      background: var(--surface2);
+      border-radius: 10px;
+      height: 6px;
+      margin-bottom: 14px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent3));
+      border-radius: 10px;
+      transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    }
+
+    .progress-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      text-align: center;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), var(--accent3));
+      border: none;
+      border-radius: var(--radius);
+      color: white;
+      font-family: 'Nunito', sans-serif;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      box-shadow: 0 4px 24px #6c63ff44;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .submit-btn:active { transform: scale(0.98); opacity: 0.88; }
+
+    /* DIVIDER */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 16px 16px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      box-shadow: 0 8px 30px #0008;
+      transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-icon">🔐</div>
+  <div class="lock-title">Test Varag'i</div>
+  <div class="lock-sub">Davom etish uchun test kodini kiriting</div>
+  <div class="lock-box">
+    <label>Test kodi</label>
+    <div class="code-input-row">
+      <input class="code-input" id="codeInput" type="text" placeholder="XXXX" maxlength="10" autocomplete="off" />
+      <button class="enter-btn" onclick="checkCode()">→</button>
+    </div>
+    <div class="error-msg" id="errorMsg">❌ Noto'g'ri kod. Qayta urinib ko'ring.</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+  <div class="app-header">
+    <div class="header-top">
+      <div class="app-title">📝 Test Varag'i</div>
+      <div class="badge badge-blue" id="codeChip">—</div>
+    </div>
+    <div class="student-info">
+      <div class="info-chip">Savollar: <span>45</span></div>
+      <div class="info-chip">To'ldirilgan: <span id="filledCount">0</span></div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: 1-32 ABCD -->
+  <div class="section-wrapper">
+    <div class="section-header">
+      <div class="section-dot" style="background:#6c63ff;box-shadow:0 0 8px #6c63ff88;"></div>
+      <div class="section-label" style="color:#6c63ff;">A / B / C / D</div>
+      <div class="section-range">1 – 32</div>
+    </div>
+    <div class="abcd-grid" id="abcdGrid"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- SECTION 2: 33-35 ABCDEF -->
+  <div class="section-wrapper">
+    <div class="section-header">
+      <div class="section-dot" style="background:#43e97b;box-shadow:0 0 8px #43e97b88;"></div>
+      <div class="section-label" style="color:#43e97b;">A / B / C / D / E / F</div>
+      <div class="section-range">33 – 35</div>
+    </div>
+    <div class="abcd-grid" id="abcdefGrid"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- SECTION 3: 36-45 Yozma -->
+  <div class="section-wrapper">
+    <div class="section-header">
+      <div class="section-dot" style="background:#ff6584;box-shadow:0 0 8px #ff658488;"></div>
+      <div class="section-label" style="color:#ff6584;">Yozma javob</div>
+      <div class="section-range">36 – 45</div>
+    </div>
+    <div class="written-grid" id="writtenGrid"></div>
+  </div>
+
+  <!-- SUBMIT -->
+  <div class="submit-area">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">0 / 45 to'ldirilgan</div>
+    <button class="submit-btn" onclick="submitAnswers()">✅ Javoblarni Yuborish</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">✅ Yuborildi!</div>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  // State
+  const answers = {};
+  const TOTAL = 45;
+
+  // === LOCK ===
+  function checkCode() {
+    const code = document.getElementById('codeInput').value.trim();
+    if (!code) {
+      showError('Iltimos, test kodini kiriting.');
+      return;
+    }
+    // Accept any non-empty code
+    document.getElementById('lockScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('codeChip').textContent = '🔑 ' + code;
+    buildApp();
+  }
+
+  document.getElementById('codeInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkCode();
+  });
+
+  function showError(msg) {
+    const el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.style.display = 'block';
+  }
+
+  // === BUILD ===
+  function buildApp() {
+    buildABCD();
+    buildABCDEF();
+    buildWritten();
+    updateProgress();
+  }
+
+  function buildABCD() {
+    const grid = document.getElementById('abcdGrid');
+    const opts = ['A','B','C','D'];
+    const colors = ['A','B','C','D'];
+    for (let i = 1; i <= 32; i++) {
+      const row = document.createElement('div');
+      row.className = 'abcd-row';
+      row.innerHTML = `<div class="q-num">${i}</div><div class="options-row" id="opts-${i}"></div>`;
+      grid.appendChild(row);
+      const optRow = row.querySelector('.options-row');
+      opts.forEach((o, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = o;
+        btn.onclick = () => selectOpt(i, o, btn, optRow, 'ABCD');
+        optRow.appendChild(btn);
+      });
+    }
+  }
+
+  function buildABCDEF() {
+    const grid = document.getElementById('abcdefGrid');
+    const opts = ['A','B','C','D','E','F'];
+    for (let i = 33; i <= 35; i++) {
+      const row = document.createElement('div');
+      row.className = 'abcd-row';
+      row.innerHTML = `<div class="q-num">${i}</div><div class="options-row" id="opts-${i}"></div>`;
+      grid.appendChild(row);
+      const optRow = row.querySelector('.options-row');
+      opts.forEach(o => {
+        const btn = document.createElement('button');
+        btn.className = 'opt-btn';
+        btn.textContent = o;
+        btn.onclick = () => selectOpt(i, o, btn, optRow, 'ABCDEF');
+        optRow.appendChild(btn);
+      });
+    }
+  }
+
+  function buildWritten() {
+    const grid = document.getElementById('writtenGrid');
+    for (let i = 36; i <= 45; i++) {
+      const row = document.createElement('div');
+      row.className = 'written-row';
+      row.innerHTML = `
+        <div class="written-header">
+          <div class="written-num">${i}-savol</div>
+        </div>
+        <div class="written-parts">
+          <div class="written-part">
+            <div class="part-label">a)</div>
+            <textarea class="written-input" id="w-${i}-a" rows="2" placeholder="a javob..."></textarea>
+          </div>
+          <div class="written-part">
+            <div class="part-label">b)</div>
+            <textarea class="written-input" id="w-${i}-b" rows="2" placeholder="b javob..."></textarea>
+          </div>
+        </div>`;
+      grid.appendChild(row);
+      ['a','b'].forEach(p => {
+        const ta = row.querySelector(`#w-${i}-${p}`);
+        ta.addEventListener('input', () => {
+          answers[`${i}-${p}`] = ta.value.trim();
+          updateProgress();
+        });
+      });
+    }
+  }
+
+  function selectOpt(qNum, opt, btn, row, type) {
+    row.querySelectorAll('.opt-btn').forEach(b => {
+      b.className = 'opt-btn';
+    });
+    btn.classList.add(`selected-${opt}`);
+    answers[qNum] = opt;
+    updateProgress();
+  }
+
+  function updateProgress() {
+    let filled = 0;
+    // 1-32
+    for (let i = 1; i <= 32; i++) if (answers[i]) filled++;
+    // 33-35
+    for (let i = 33; i <= 35; i++) if (answers[i]) filled++;
+    // 36-45 a+b
+    for (let i = 36; i <= 45; i++) {
+      if (answers[`${i}-a`] || answers[`${i}-b`]) filled++;
+    }
+    const pct = Math.round((filled / TOTAL) * 100);
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `${filled} / ${TOTAL} to'ldirilgan`;
+    document.getElementById('filledCount').textContent = filled;
+  }
+
+  function submitAnswers() {
+    const result = {
+      code: document.getElementById('codeChip').textContent,
+      section1: {},
+      section2: {},
+      section3: {}
+    };
+    for (let i = 1; i <= 32; i++) result.section1[i] = answers[i] || '';
+    for (let i = 33; i <= 35; i++) result.section2[i] = answers[i] || '';
+    for (let i = 36; i <= 45; i++) {
+      result.section3[i] = {
+        a: answers[`${i}-a`] || '',
+        b: answers[`${i}-b`] || ''
+      };
+    }
+
+    const json = JSON.stringify(result);
+    if (tg) {
+      tg.sendData(json);
+    } else {
+      console.log('Submitted:', json);
+    }
+
+    showToast('✅ Javoblar muvaffaqiyatli yuborildi!');
+    setTimeout(() => { if (tg) tg.close(); }, 2000);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>
